@@ -15,7 +15,9 @@ import {
   ShieldAlert,
   ArrowLeft,
   Share2,
-  HelpCircle
+  HelpCircle,
+  User,
+  Edit3
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -274,7 +276,17 @@ const CalculatorView = ({ calc, onBack }: { calc: Calculator, onBack: () => void
 
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-slate-900 mb-2">{calc.name}</h1>
-        <p className="text-slate-500 text-sm">{calc.description}</p>
+        <p className="text-slate-500 text-sm mb-4">{calc.description}</p>
+        <div className="flex flex-wrap gap-3">
+          {calc.creator && (
+            <div className="flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <User className="w-3 h-3" /> Tác giả: {calc.creator}
+            </div>
+          )}
+          <div className="flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <Edit3 className="w-3 h-3" /> Đóng góp: {calc.contributor || 'tritnq'}
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

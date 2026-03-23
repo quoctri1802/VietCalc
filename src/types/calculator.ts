@@ -37,4 +37,6 @@ export interface Calculator {
     riskValue?: number; // For charts (0-100)
   };
   maxScore?: number;
+  creator?: string;
+  contributor?: string;
 }

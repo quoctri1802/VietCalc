@@ -29,4 +29,6 @@ export const MEDICAL_TERMS: Record<string, string> = {
   'Độ lọc cầu thận': 'Lượng máu được các đơn vị lọc của thận (cầu thận) làm sạch trong mỗi phút.',
   'ECG': 'Điện tâm đồ, ghi lại hoạt động điện của tim để phát hiện các bất thường về nhịp và cấu trúc.',
   'HTN': 'Tăng huyết áp, tình trạng áp lực máu đẩy vào thành động mạch cao hơn mức bình thường.',
+  'eGFR': 'Độ lọc cầu thận ước tính, chỉ số quan trọng nhất để đánh giá chức năng thận.',
+  'MDRD': 'Công thức ước tính độ lọc cầu thận dựa trên nghiên cứu về chế độ ăn trong bệnh thận.',
 };

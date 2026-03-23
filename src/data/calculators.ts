@@ -16,6 +16,8 @@ export const calculators: Calculator[] = [
     formula: 'C (1) + H (1) + A2 (2) + D (1) + S2 (2) + V (1) + A (1) + Sc (1)',
     references: ['Lip GY, et al. Chest. 2010.'],
     maxScore: 9,
+    creator: 'Lip GY et al.',
+    contributor: 'tritnq',
     inputs: [
       {
         id: 'age',
@@ -116,6 +118,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Cân nặng (kg) / [Chiều cao (m)]²',
     references: ['WHO Technical Report Series, 2000.'],
+    creator: 'WHO',
+    contributor: 'tritnq',
     inputs: [
       { id: 'weight', label: 'Cân nặng', type: 'number', unit: 'kg', placeholder: 'ví dụ: 70' },
       { id: 'height', label: 'Chiều cao', type: 'number', unit: 'cm', placeholder: 'ví dụ: 170' }
@@ -164,6 +168,8 @@ export const calculators: Calculator[] = [
     formula: 'Mắt (4) + Lời nói (5) + Vận động (6)',
     references: ['Teasdale G, Jennett B. Lancet. 1974.'],
     maxScore: 15,
+    creator: 'Teasdale & Jennett',
+    contributor: 'tritnq',
     inputs: [
       {
         id: 'eye',
@@ -249,6 +255,8 @@ export const calculators: Calculator[] = [
     formula: 'Mỗi yếu tố tương ứng 1 điểm.',
     references: ['Lim WS, et al. Thorax. 2003.'],
     maxScore: 5,
+    creator: 'Lim WS et al.',
+    contributor: 'tritnq',
     inputs: [
       { id: 'confusion', label: 'Lẫn lộn mới xuất hiện', type: 'boolean' },
       { id: 'urea', label: 'Urea > 7 mmol/L (hoặc BUN > 19 mg/dL)', type: 'boolean' },
@@ -306,6 +314,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Tổng điểm của 5 thành phần (mỗi thành phần 0-2 điểm).',
     references: ['Apgar V. Curr Res Anesth Analg. 1953.'],
+    creator: 'Virginia Apgar',
+    contributor: 'tritnq',
     inputs: [
       {
         id: 'heart',
@@ -391,6 +401,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Tổng điểm các yếu tố nguy cơ.',
     references: ['Wells PS, et al. Lancet. 1997.'],
+    creator: 'Wells PS et al.',
+    contributor: 'tritnq',
     inputs: [
       { id: 'cancer', label: 'Ung thư đang tiến triển (điều trị trong 6 tháng qua)', type: 'boolean' },
       { id: 'paralysis', label: 'Liệt, yếu hoặc mới bất động chi dưới', type: 'boolean' },
@@ -450,6 +462,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Tổng điểm 5 thành phần (mỗi thành phần 0-2 điểm).',
     references: ['Six AJ, et al. Neth Heart J. 2008.'],
+    creator: 'Six AJ et al.',
+    contributor: 'tritnq',
     maxScore: 10,
     inputs: [
       {
@@ -633,6 +647,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Tổng điểm từ 6 hệ cơ quan (mỗi hệ 0-4 điểm).',
     references: ['Vincent JL, et al. Intensive Care Med. 1996.'],
+    creator: 'Vincent JL et al.',
+    contributor: 'tritnq',
     maxScore: 24,
     inputs: [
       {
@@ -745,6 +761,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Tổng điểm của 5 chỉ số (mỗi chỉ số 1-3 điểm).',
     references: ['Pugh RN, et al. Br J Surg. 1973.'],
+    creator: 'Pugh RN et al.',
+    contributor: 'tritnq',
     inputs: [
       {
         id: 'bilirubin',
@@ -834,6 +852,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Phức tạp, dựa trên Creatinine, Tuổi và Giới tính.',
     references: ['Inker LA, et al. N Engl J Med. 2021.'],
+    creator: 'Inker LA et al.',
+    contributor: 'tritnq',
     inputs: [
       { id: 'creatinine', label: 'Creatinine huyết thanh', type: 'number', unit: 'mg/dL', placeholder: 'ví dụ: 1.0' },
       { id: 'age', label: 'Tuổi', type: 'number', placeholder: 'ví dụ: 50' },
@@ -890,6 +910,84 @@ export const calculators: Calculator[] = [
     }
   },
   {
+    id: 'gfr-mdrd',
+    name: 'Độ lọc cầu thận (eGFR) theo MDRD (4 biến)',
+    shortName: 'eGFR MDRD',
+    category: 'Thận học',
+    specialty: ['Thận học', 'Nội khoa'],
+    description: 'Ước tính độ lọc cầu thận dựa trên Creatinine, tuổi, giới tính và chủng tộc.',
+    whenToUse: 'Đánh giá chức năng thận khi không có công thức CKD-EPI hoặc để so sánh.',
+    pearls: [
+      'Công thức MDRD 4 biến sử dụng Creatinine huyết thanh, tuổi, giới tính và chủng tộc.',
+      'Được thiết kế cho bệnh nhân có bệnh thận mạn tính.',
+      'Có thể kém chính xác hơn CKD-EPI ở mức GFR cao (> 60).'
+    ],
+    formula: 'eGFR = 175 × (Scr)^-1.154 × (Age)^-0.203 × (0.742 if female) × (1.212 if Black)',
+    references: ['Levey AS, et al. Ann Intern Med. 2006.'],
+    creator: 'Levey AS et al.',
+    contributor: 'tritnq',
+    inputs: [
+      { id: 'creatinine', label: 'Creatinine huyết thanh', type: 'number', unit: 'mg/dL', placeholder: 'ví dụ: 1.0' },
+      { id: 'age', label: 'Tuổi', type: 'number', placeholder: 'ví dụ: 50' },
+      {
+        id: 'sex',
+        label: 'Giới tính',
+        type: 'radio',
+        options: [
+          { label: 'Nam', value: 'male' },
+          { label: 'Nữ', value: 'female' }
+        ]
+      },
+      {
+        id: 'race',
+        label: 'Chủng tộc',
+        type: 'radio',
+        options: [
+          { label: 'Da đen', value: 'black' },
+          { label: 'Khác', value: 'other' }
+        ]
+      }
+    ],
+    calculate: (values) => {
+      const scr = parseFloat(values.creatinine);
+      const age = parseFloat(values.age);
+      const sex = values.sex;
+      const race = values.race;
+
+      if (!scr || !age || !sex || !race) return { score: '?', interpretation: 'Vui lòng nhập đầy đủ thông tin' };
+
+      let gfr = 175 * Math.pow(scr, -1.154) * Math.pow(age, -0.203);
+      if (sex === 'female') gfr *= 0.742;
+      if (race === 'black') gfr *= 1.212;
+
+      const score = Math.round(gfr);
+      let interpretation = '';
+      let colorClass = '';
+
+      if (score >= 90) {
+        interpretation = 'Giai đoạn 1: Bình thường hoặc cao';
+        colorClass = 'text-green-600';
+      } else if (score >= 60) {
+        interpretation = 'Giai đoạn 2: Giảm nhẹ';
+        colorClass = 'text-green-500';
+      } else if (score >= 45) {
+        interpretation = 'Giai đoạn 3a: Giảm nhẹ đến trung bình';
+        colorClass = 'text-yellow-500';
+      } else if (score >= 30) {
+        interpretation = 'Giai đoạn 3b: Giảm trung bình đến nặng';
+        colorClass = 'text-orange-500';
+      } else if (score >= 15) {
+        interpretation = 'Giai đoạn 4: Giảm nặng';
+        colorClass = 'text-red-500';
+      } else {
+        interpretation = 'Giai đoạn 5: Suy thận (Cần lọc máu)';
+        colorClass = 'text-red-700';
+      }
+
+      return { score, interpretation, colorClass };
+    }
+  },
+  {
     id: 'wells-pe',
     name: 'Tiêu chuẩn Wells cho Thuyên tắc phổi (PE)',
     shortName: 'Wells PE',
@@ -903,6 +1001,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Tổng điểm các yếu tố nguy cơ.',
     references: ['Wells PS, et al. Ann Intern Med. 2001.'],
+    creator: 'Wells PS et al.',
+    contributor: 'tritnq',
     inputs: [
       { id: 'signs', label: 'Triệu chứng lâm sàng của DVT (sưng chân, đau khi sờ nắn)', type: 'boolean' },
       { id: 'alternative', label: 'Chẩn đoán khác ít khả năng hơn PE', type: 'boolean' },
@@ -953,6 +1053,8 @@ export const calculators: Calculator[] = [
     ],
     formula: '3.78×ln[bilirubin (mg/dL)] + 11.2×ln[INR] + 9.57×ln[creatinine (mg/dL)] + 6.43',
     references: ['Kamath PS, et al. Hepatology. 2001.'],
+    creator: 'Kamath PS et al.',
+    contributor: 'tritnq',
     inputs: [
       { id: 'bilirubin', label: 'Bilirubin toàn phần', type: 'number', unit: 'mg/dL' },
       { id: 'inr', label: 'INR', type: 'number' },
@@ -1011,6 +1113,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Nhịp thở ≥ 22 (1) + Ý thức thay đổi (1) + Huyết áp tâm thu ≤ 100 (1)',
     references: ['Singer M, et al. JAMA. 2016.'],
+    creator: 'Singer M et al.',
+    contributor: 'tritnq',
     maxScore: 3,
     inputs: [
       { id: 'rr', label: 'Nhịp thở ≥ 22 lần/phút', type: 'boolean' },
@@ -1057,6 +1161,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Tổng điểm 4 thành phần (mỗi thành phần 1 điểm).',
     references: ['Bone RC, et al. Chest. 1992.'],
+    creator: 'Bone RC et al.',
+    contributor: 'tritnq',
     maxScore: 4,
     inputs: [
       { id: 'temp', label: 'Nhiệt độ > 38°C hoặc < 36°C', type: 'boolean' },
@@ -1105,6 +1211,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Tổng điểm các thành phần.',
     references: ['Johnston SC, et al. Lancet. 2007.'],
+    creator: 'Johnston SC et al.',
+    contributor: 'tritnq',
     inputs: [
       { id: 'age', label: 'Tuổi ≥ 60', type: 'boolean' },
       { id: 'bp', label: 'Huyết áp tâm thu ≥ 140 hoặc tâm trương ≥ 90 mmHg', type: 'boolean' },
@@ -1173,6 +1281,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Mỗi yếu tố tương ứng 1 điểm.',
     references: ['Pisters R, et al. Chest. 2010.'],
+    creator: 'Pisters R et al.',
+    contributor: 'tritnq',
     inputs: [
       { id: 'htn', label: 'Tăng huyết áp (SBP > 160 mmHg)', type: 'boolean' },
       { id: 'renal', label: 'Suy thận (Lọc máu, ghép thận hoặc Creatinine > 2.26 mg/dL)', type: 'boolean' },
@@ -1224,6 +1334,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Canxi đo được + 0.8 × (4.0 - Albumin)',
     references: ['Figge J, et al. J Lab Clin Med. 1991.'],
+    creator: 'Figge J et al.',
+    contributor: 'tritnq',
     inputs: [
       { id: 'calcium', label: 'Canxi toàn phần', type: 'number', unit: 'mg/dL', placeholder: 'ví dụ: 8.0' },
       { id: 'albumin', label: 'Albumin huyết thanh', type: 'number', unit: 'g/dL', placeholder: 'ví dụ: 3.0' }
@@ -1268,6 +1380,8 @@ export const calculators: Calculator[] = [
     ],
     formula: 'Na - (Cl + HCO3)',
     references: ['Emmett M, Narins RG. Medicine (Baltimore). 1977.'],
+    creator: 'Emmett & Narins',
+    contributor: 'tritnq',
     inputs: [
       { id: 'na', label: 'Natri (Na+)', type: 'number', unit: 'mEq/L' },
       { id: 'cl', label: 'Clo (Cl-)', type: 'number', unit: 'mEq/L' },
