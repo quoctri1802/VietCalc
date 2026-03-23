@@ -14,7 +14,8 @@ import {
   TrendingUp,
   ShieldAlert,
   ArrowLeft,
-  Share2
+  Share2,
+  HelpCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -26,8 +27,91 @@ import {
 } from 'recharts';
 import { calculators } from './data/calculators';
 import { Calculator, CalculatorInput } from './types/calculator';
+import { db, auth } from './firebase';
+import { MEDICAL_TERMS } from './constants/medicalTerms';
+import { 
+  collection, 
+  addDoc, 
+  doc, 
+  setDoc, 
+  updateDoc, 
+  increment, 
+  getDocs, 
+  query, 
+  orderBy, 
+  limit,
+  getDoc
+} from 'firebase/firestore';
+
+// --- Analytics Service ---
+
+const logCalculatorUsage = async (calc: Calculator) => {
+  try {
+    const timestamp = new Date().toISOString();
+    
+    // 1. Log individual usage
+    await addDoc(collection(db, 'usage_logs'), {
+      calculatorId: calc.id,
+      calculatorName: calc.name,
+      timestamp,
+      userId: auth.currentUser?.uid || 'anonymous'
+    });
+
+    // 2. Update aggregated stats
+    const statsRef = doc(db, 'calculator_stats', calc.id);
+    const statsDoc = await getDoc(statsRef);
+
+    if (statsDoc.exists()) {
+      await updateDoc(statsRef, {
+        useCount: increment(1),
+        lastUsed: timestamp
+      });
+    } else {
+      await setDoc(statsRef, {
+        calculatorId: calc.id,
+        useCount: 1,
+        lastUsed: timestamp
+      });
+    }
+  } catch (error) {
+    console.error('Error logging usage:', error);
+  }
+};
 
 // --- Components ---
+
+const MedicalTooltip = ({ text, children }: { text: string, children: React.ReactNode }) => {
+  const [isVisible, setIsVisible] = useState(false);
+
+  return (
+    <div 
+      className="relative inline-block group" 
+      onMouseEnter={() => setIsVisible(true)} 
+      onMouseLeave={() => setIsVisible(false)}
+      onClick={(e) => {
+        e.stopPropagation();
+        setIsVisible(!isVisible);
+      }}
+    >
+      {children}
+      <AnimatePresence>
+        {isVisible && (
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            className="absolute z-[100] bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-slate-800 text-white text-xs rounded-xl shadow-xl border border-white/10"
+          >
+            <div className="relative">
+              {text}
+              <div className="absolute top-full left-1/2 -translate-x-1/2 w-2 h-2 bg-slate-800 rotate-45 -mb-1 border-r border-b border-white/10"></div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
 
 const ResultChart = ({ value, label, color }: { value: number, label: string, color: string }) => {
   const data = [
@@ -84,12 +168,12 @@ const Header = ({ onSearch, onOpenMenu }: { onSearch: (q: string) => void, onOpe
       </div>
     </div>
     
-    <div className="flex-1 max-w-md mx-4 relative">
+    <div className="flex-1 max-w-md mx-2 sm:mx-4 relative">
       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
       <input 
         type="text" 
-        placeholder="Tìm bệnh, chuyên khoa, công cụ..." 
-        className="w-full bg-slate-100 border-none rounded-full py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-blue-500 transition-all outline-none"
+        placeholder="Tìm kiếm..." 
+        className="w-full bg-slate-100 border-none rounded-full py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-blue-500 transition-all outline-none sm:placeholder:text-slate-400 placeholder:text-transparent"
         onChange={(e) => onSearch(e.target.value)}
       />
     </div>
@@ -143,6 +227,11 @@ const CalculatorView = ({ calc, onBack }: { calc: Calculator, onBack: () => void
     setResult(res);
   }, [values, calc]);
 
+  useEffect(() => {
+    // Log usage when the calculator view is opened
+    logCalculatorUsage(calc);
+  }, [calc.id]);
+
   const handleInputChange = (id: string, val: any) => {
     setValues(prev => ({ ...prev, [id]: val }));
   };
@@ -153,8 +242,34 @@ const CalculatorView = ({ calc, onBack }: { calc: Calculator, onBack: () => void
       animate={{ opacity: 1, y: 0 }}
       className="max-w-3xl mx-auto p-4 pb-24"
     >
-      <button onClick={onBack} className="mb-6 flex items-center text-slate-500 hover:text-slate-800 text-sm font-medium">
-        <ChevronRight className="w-4 h-4 rotate-180 mr-1" /> Quay lại
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 p-4 bg-white/80 backdrop-blur-lg border-t border-slate-200 shadow-[0_-10px_20px_rgba(0,0,0,0.05)]">
+        <div className="flex items-center justify-between max-w-3xl mx-auto">
+          <div>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kết quả nhanh</span>
+            <div className="flex items-baseline gap-1">
+              <span className="text-2xl font-black text-slate-900">{result?.score ?? '--'}</span>
+              <span className="text-[10px] font-bold text-slate-500 uppercase">điểm</span>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className={`text-sm font-bold truncate max-w-[150px] ${result?.colorClass || 'text-slate-900'}`}>
+              {result?.interpretation || 'Đang tính...'}
+            </p>
+            <button 
+              onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}
+              className="text-[10px] font-bold text-blue-600 uppercase"
+            >
+              Xem chi tiết
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button 
+        onClick={onBack} 
+        className="mb-6 flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-slate-200 text-slate-600 hover:text-slate-900 text-sm font-semibold shadow-sm transition-all active:scale-95"
+      >
+        <ArrowLeft className="w-4 h-4" /> Quay lại
       </button>
 
       <div className="mb-8">
@@ -164,66 +279,79 @@ const CalculatorView = ({ calc, onBack }: { calc: Calculator, onBack: () => void
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 space-y-6">
-          {calc.inputs.map((input) => (
-            <div key={input.id} className="space-y-3">
-              <label className="block text-sm font-semibold text-slate-700">{input.label}</label>
-              
-              {input.type === 'radio' && (
-                <div className="grid grid-cols-1 gap-2">
-                  {input.options?.map((opt) => (
-                    <button
-                      key={opt.label}
-                      onClick={() => handleInputChange(input.id, opt.value)}
-                      className={`text-left px-4 py-3 rounded-xl border text-sm transition-all ${
-                        values[input.id] === opt.value 
-                        ? 'border-blue-600 bg-blue-50 text-blue-700 font-medium' 
-                        : 'border-slate-200 hover:border-slate-300 text-slate-600'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              )}
+          {calc.inputs.map((input) => {
+            // Find if any part of the label matches a medical term
+            const termMatch = Object.keys(MEDICAL_TERMS).find(term => input.label.includes(term));
+            const helpText = input.helpText || (termMatch ? MEDICAL_TERMS[termMatch] : null);
 
-              {input.type === 'boolean' && (
-                <div className="flex gap-2">
-                  {[
-                    { label: 'Có', value: true },
-                    { label: 'Không', value: false }
-                  ].map((opt) => (
-                    <button
-                      key={opt.label}
-                      onClick={() => handleInputChange(input.id, opt.value)}
-                      className={`flex-1 px-4 py-3 rounded-xl border text-sm transition-all ${
-                        values[input.id] === opt.value 
-                        ? 'border-blue-600 bg-blue-50 text-blue-700 font-medium' 
-                        : 'border-slate-200 hover:border-slate-300 text-slate-600'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {input.type === 'number' && (
-                <div className="relative">
-                  <input
-                    type="number"
-                    placeholder={input.placeholder}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-                    onChange={(e) => handleInputChange(input.id, e.target.value)}
-                  />
-                  {input.unit && (
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">
-                      {input.unit}
-                    </span>
+            return (
+              <div key={input.id} className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <label className="block text-sm font-semibold text-slate-700">{input.label}</label>
+                  {helpText && (
+                    <MedicalTooltip text={helpText}>
+                      <HelpCircle className="w-3.5 h-3.5 text-slate-400 cursor-help hover:text-blue-500 transition-colors" />
+                    </MedicalTooltip>
                   )}
                 </div>
-              )}
-            </div>
-          ))}
+                
+                {input.type === 'radio' && (
+                  <div className="grid grid-cols-1 gap-2">
+                    {input.options?.map((opt) => (
+                      <button
+                        key={opt.label}
+                        onClick={() => handleInputChange(input.id, opt.value)}
+                        className={`text-left px-4 py-3 rounded-xl border text-sm transition-all ${
+                          values[input.id] === opt.value 
+                          ? 'border-blue-600 bg-blue-50 text-blue-700 font-medium' 
+                          : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {input.type === 'boolean' && (
+                  <div className="flex gap-2">
+                    {[
+                      { label: 'Có', value: true },
+                      { label: 'Không', value: false }
+                    ].map((opt) => (
+                      <button
+                        key={opt.label}
+                        onClick={() => handleInputChange(input.id, opt.value)}
+                        className={`flex-1 px-4 py-3 rounded-xl border text-sm transition-all ${
+                          values[input.id] === opt.value 
+                          ? 'border-blue-600 bg-blue-50 text-blue-700 font-medium' 
+                          : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {input.type === 'number' && (
+                  <div className="relative">
+                    <input
+                      type="number"
+                      placeholder={input.placeholder}
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                      onChange={(e) => handleInputChange(input.id, e.target.value)}
+                    />
+                    {input.unit && (
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">
+                        {input.unit}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div className="lg:col-span-5">
@@ -301,6 +429,22 @@ const CalculatorView = ({ calc, onBack }: { calc: Calculator, onBack: () => void
                     </div>
                   </div>
                 )}
+
+                {calc.id === 'gcs' && result?.score !== undefined && Number(result.score) <= 8 && (
+                  <motion.div 
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="mt-6 bg-red-500/20 border border-red-500/40 rounded-2xl p-5 flex gap-4 items-center animate-pulse"
+                  >
+                    <AlertCircle className="w-8 h-8 text-red-500 shrink-0" />
+                    <div>
+                      <h5 className="text-red-500 text-xs font-bold uppercase mb-1">Cảnh báo khẩn cấp</h5>
+                      <p className="text-lg font-black text-white leading-tight">
+                        Chấn thương nặng - Cần đặt nội khí quản
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
               </div>
             </div>
 
@@ -355,6 +499,21 @@ export default function App() {
     return saved ? JSON.parse(saved) : [];
   });
   const [view, setView] = useState<'home' | 'favorites' | 'recent' | 'admin'>('home');
+  const [popularIds, setPopularIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const fetchPopular = async () => {
+      try {
+        const q = query(collection(db, 'calculator_stats'), orderBy('useCount', 'desc'), limit(4));
+        const snapshot = await getDocs(q);
+        const ids = snapshot.docs.map(doc => doc.id);
+        setPopularIds(ids);
+      } catch (error) {
+        console.error('Error fetching popular calcs:', error);
+      }
+    };
+    fetchPopular();
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('vietcalc_favorites', JSON.stringify(favorites));
@@ -439,9 +598,58 @@ export default function App() {
               </p>
             </section>
 
+            {/* Popular Calculators */}
+            {popularIds.length > 0 && view === 'home' && !searchQuery && (
+              <section className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5 text-blue-600" /> Phổ biến nhất
+                  </h3>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {popularIds.map(id => {
+                    const calc = calculators.find(c => c.id === id);
+                    if (!calc) return null;
+                    return (
+                      <CalculatorCard 
+                        key={calc.id}
+                        calc={calc}
+                        isFavorite={favorites.includes(calc.id)}
+                        onToggleFavorite={toggleFavorite}
+                        onClick={() => {
+                          setSelectedCalc(calc);
+                          addToRecent(calc.id);
+                          window.scrollTo(0, 0);
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
             {/* Categories & List */}
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-              <aside className="lg:col-span-1 space-y-6">
+              {/* Mobile Category Scroll */}
+              <div className="lg:hidden -mx-4 px-4 overflow-x-auto no-scrollbar flex gap-2 pb-4">
+                <button 
+                  onClick={() => setSearchQuery('')}
+                  className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all ${!searchQuery ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-white text-slate-500 border border-slate-200'}`}
+                >
+                  Tất cả
+                </button>
+                {categories.map(cat => (
+                  <button 
+                    key={cat}
+                    onClick={() => setSearchQuery(cat)}
+                    className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all ${searchQuery === cat ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-white text-slate-500 border border-slate-200'}`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              <aside className="hidden lg:block lg:col-span-1 space-y-6">
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">Danh mục</h4>
                   <nav className="space-y-1">

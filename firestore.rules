@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isValidUsage(data) {
+      return data.keys().hasAll(['calculatorId', 'calculatorName', 'timestamp']) &&
+             data.calculatorId is string &&
+             data.calculatorName is string &&
+             data.timestamp is string;
+    }
+
+    function isValidStats(data) {
+      return data.keys().hasAll(['calculatorId', 'useCount']) &&
+             data.calculatorId is string &&
+             data.useCount is int;
+    }
+
+    // Usage logs: Anyone (even unauthenticated) can log usage for analytics
+    // but we restrict it to create only to prevent tampering.
+    match /usage_logs/{logId} {
+      allow create: if isValidUsage(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    // Stats: Publicly readable so we can show "popular" tools.
+    // Incrementing the count is allowed via update.
+    match /calculator_stats/{calculatorId} {
+      allow read: if true;
+      allow create: if isValidStats(request.resource.data);
+      allow update: if isValidStats(request.resource.data) &&
+                      request.resource.data.useCount == resource.data.useCount + 1;
+    }
+  }
+}

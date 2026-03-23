@@ -169,6 +169,7 @@ export const calculators: Calculator[] = [
         id: 'eye',
         label: 'Mở mắt (Eye Opening)',
         type: 'radio',
+        helpText: 'Đánh giá khả năng mở mắt của bệnh nhân khi có kích thích.',
         options: [
           { label: 'Tự nhiên', value: 4 },
           { label: 'Khi gọi', value: 3 },
@@ -180,6 +181,7 @@ export const calculators: Calculator[] = [
         id: 'verbal',
         label: 'Lời nói (Verbal Response)',
         type: 'radio',
+        helpText: 'Đánh giá khả năng trả lời và định hướng của bệnh nhân.',
         options: [
           { label: 'Đúng hướng, rõ ràng', value: 5 },
           { label: 'Lẫn lộn', value: 4 },
@@ -192,6 +194,7 @@ export const calculators: Calculator[] = [
         id: 'motor',
         label: 'Vận động (Motor Response)',
         type: 'radio',
+        helpText: 'Đánh giá khả năng vận động theo lệnh hoặc đáp ứng với kích thích đau.',
         options: [
           { label: 'Làm theo lệnh', value: 6 },
           { label: 'Cấu gạt đúng', value: 5 },
@@ -453,6 +456,7 @@ export const calculators: Calculator[] = [
         id: 'history',
         label: 'Tiền sử (History)',
         type: 'radio',
+        helpText: 'Đánh giá mức độ nghi ngờ của triệu chứng đau ngực.',
         options: [
           { label: 'Nghi ngờ cao', value: 2 },
           { label: 'Nghi ngờ vừa', value: 1 },
@@ -463,6 +467,7 @@ export const calculators: Calculator[] = [
         id: 'ecg',
         label: 'Điện tâm đồ (ECG)',
         type: 'radio',
+        helpText: 'Đánh giá các thay đổi trên ECG lúc nhập viện.',
         options: [
           { label: 'ST chênh xuống đáng kể', value: 2 },
           { label: 'Rối loạn tái cực không đặc hiệu', value: 1 },
@@ -483,6 +488,7 @@ export const calculators: Calculator[] = [
         id: 'risk',
         label: 'Yếu tố nguy cơ (Đái tháo đường, HTN, Hút thuốc, Rối loạn lipid, Béo phì, Tiền sử gia đình)',
         type: 'radio',
+        helpText: 'Các yếu tố nguy cơ tim mạch truyền thống.',
         options: [
           { label: '≥ 3 yếu tố nguy cơ hoặc tiền sử bệnh mạch vành', value: 2 },
           { label: '1 hoặc 2 yếu tố nguy cơ', value: 1 },
@@ -493,6 +499,7 @@ export const calculators: Calculator[] = [
         id: 'troponin',
         label: 'Troponin (lần đầu)',
         type: 'radio',
+        helpText: 'Nồng độ Troponin tim lúc nhập viện.',
         options: [
           { label: '≥ 3 lần giới hạn trên', value: 2 },
           { label: '1 - 3 lần giới hạn trên', value: 1 },
@@ -522,6 +529,91 @@ export const calculators: Calculator[] = [
         recommendation = 'Cần can thiệp xâm lấn sớm.';
         colorClass = 'text-red-600';
         riskValue = 65;
+      }
+
+      return { score, interpretation, recommendation, colorClass, riskValue };
+    }
+  },
+  {
+    id: 'hear-score',
+    name: 'Thang điểm HEAR cho đau ngực (không Troponin)',
+    shortName: 'HEAR Score',
+    category: 'Tim mạch',
+    specialty: ['Cấp cứu', 'Tim mạch'],
+    description: 'Đánh giá nguy cơ biến cố tim mạch chính (MACE) mà không cần xét nghiệm Troponin.',
+    whenToUse: 'Sử dụng để xác định bệnh nhân đau ngực có nguy cơ cực thấp, có thể không cần làm xét nghiệm Troponin.',
+    pearls: [
+      'H: History (Tiền sử)',
+      'E: ECG (Điện tâm đồ)',
+      'A: Age (Tuổi)',
+      'R: Risk factors (Yếu tố nguy cơ)',
+      'Nếu HEAR ≤ 1: Nguy cơ MACE cực thấp (< 1%).'
+    ],
+    formula: 'Tổng điểm 4 thành phần (mỗi thành phần 0-2 điểm).',
+    references: ['Smith SW, et al. HEAR score for low-risk chest pain. 2017.'],
+    maxScore: 8,
+    inputs: [
+      {
+        id: 'history',
+        label: 'Tiền sử (History)',
+        type: 'radio',
+        helpText: 'Đánh giá mức độ nghi ngờ của triệu chứng đau ngực.',
+        options: [
+          { label: 'Nghi ngờ cao', value: 2 },
+          { label: 'Nghi ngờ vừa', value: 1 },
+          { label: 'Nghi ngờ ít', value: 0 }
+        ]
+      },
+      {
+        id: 'ecg',
+        label: 'Điện tâm đồ (ECG)',
+        type: 'radio',
+        helpText: 'Đánh giá các thay đổi trên ECG lúc nhập viện.',
+        options: [
+          { label: 'ST chênh xuống đáng kể', value: 2 },
+          { label: 'Rối loạn tái cực không đặc hiệu', value: 1 },
+          { label: 'Bình thường', value: 0 }
+        ]
+      },
+      {
+        id: 'age',
+        label: 'Tuổi',
+        type: 'radio',
+        options: [
+          { label: '≥ 65', value: 2 },
+          { label: '45 - 64', value: 1 },
+          { label: '< 45', value: 0 }
+        ]
+      },
+      {
+        id: 'risk',
+        label: 'Yếu tố nguy cơ (Đái tháo đường, HTN, Hút thuốc, Rối loạn lipid, Béo phì, Tiền sử gia đình)',
+        type: 'radio',
+        helpText: 'Các yếu tố nguy cơ tim mạch truyền thống.',
+        options: [
+          { label: '≥ 3 yếu tố nguy cơ hoặc tiền sử bệnh mạch vành', value: 2 },
+          { label: '1 hoặc 2 yếu tố nguy cơ', value: 1 },
+          { label: 'Không có yếu tố nguy cơ', value: 0 }
+        ]
+      }
+    ],
+    calculate: (values) => {
+      const score = (values.history || 0) + (values.ecg || 0) + (values.age || 0) + (values.risk || 0);
+      let interpretation = '';
+      let recommendation = '';
+      let colorClass = '';
+      let riskValue = 0;
+
+      if (score <= 1) {
+        interpretation = 'Nguy cơ cực thấp (~0.9% MACE)';
+        recommendation = 'Có thể cân nhắc không cần làm xét nghiệm Troponin và cho ra viện sớm.';
+        colorClass = 'text-green-600';
+        riskValue = 0.9;
+      } else {
+        interpretation = 'Cần làm xét nghiệm Troponin';
+        recommendation = 'Điểm HEAR ≥ 2 yêu cầu xét nghiệm Troponin để hoàn thành thang điểm HEART và đánh giá nguy cơ.';
+        colorClass = 'text-yellow-600';
+        riskValue = 12; // Placeholder for non-low risk
       }
 
       return { score, interpretation, recommendation, colorClass, riskValue };

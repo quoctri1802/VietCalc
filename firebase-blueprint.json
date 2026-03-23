@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "CalculatorUsage": {
+      "title": "Calculator Usage",
+      "description": "Records each time a calculator is used.",
+      "type": "object",
+      "properties": {
+        "calculatorId": {
+          "type": "string",
+          "description": "The unique ID of the calculator."
+        },
+        "calculatorName": {
+          "type": "string",
+          "description": "The display name of the calculator."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the calculator was used."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user (if authenticated)."
+        }
+      },
+      "required": ["calculatorId", "calculatorName", "timestamp"]
+    },
+    "CalculatorStats": {
+      "title": "Calculator Statistics",
+      "description": "Aggregated stats for each calculator.",
+      "type": "object",
+      "properties": {
+        "calculatorId": {
+          "type": "string",
+          "description": "The unique ID of the calculator."
+        },
+        "useCount": {
+          "type": "integer",
+          "description": "Total number of times used."
+        },
+        "lastUsed": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last time this calculator was used."
+        }
+      },
+      "required": ["calculatorId", "useCount"]
+    }
+  },
+  "firestore": {
+    "/usage_logs/{logId}": {
+      "schema": "CalculatorUsage",
+      "description": "Individual usage events."
+    },
+    "/calculator_stats/{calculatorId}": {
+      "schema": "CalculatorStats",
+      "description": "Aggregated usage counts."
+    }
+  }
+}
